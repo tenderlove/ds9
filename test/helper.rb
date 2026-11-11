@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'minitest/autorun'
 require 'ds9'
 require 'io/wait'
@@ -283,10 +285,10 @@ module DS9
     end
 
     REQUEST = [
-      [':method', 'GET'],
-      [':path', '/'],
-      [':scheme', 'http'],
-      [':authority', 'localhost'],
+      [':method', 'GET'].freeze,
+      [':path', '/'].freeze,
+      [':scheme', 'http'].freeze,
+      [':authority', 'localhost'].freeze,
     ].freeze
 
     # Moves everything either side has to send to the other until neither
@@ -305,5 +307,6 @@ module DS9
         break unless moved
       end
     end
+    module_function :pump
   end
 end
