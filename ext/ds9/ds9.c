@@ -1135,12 +1135,17 @@ static VALUE errors_to_string(VALUE mod, VALUE err)
 
 void Init_ds9(void)
 {
+#ifdef HAVE_RB_EXT_RACTOR_SAFE
+    /* Each session belongs to the Ractor that made it, and nghttp2 keeps no state between sessions */
+    rb_ext_ractor_safe(true);
+#endif
+
     mDS9 = rb_define_module("DS9");
 
     Init_ds9_frames(mDS9);
     Init_ds9_option(mDS9);
 
-    rb_define_const(mDS9, "PROTO_VERSION_ID", rb_str_new(NGHTTP2_PROTO_VERSION_ID, NGHTTP2_PROTO_VERSION_ID_LEN));
+    rb_define_const(mDS9, "PROTO_VERSION_ID", rb_obj_freeze(rb_str_new(NGHTTP2_PROTO_VERSION_ID, NGHTTP2_PROTO_VERSION_ID_LEN)));
 
     eDS9Exception = rb_define_class_under(mDS9, "Exception", rb_eStandardError);
     eDS9UninitializedException = rb_define_class_under(mDS9, "UninitializedException", rb_eStandardError);
@@ -1165,7 +1170,7 @@ void Init_ds9(void)
     rb_define_const(mDS9, "INITIAL_WINDOW_SIZE", INT2NUM(NGHTTP2_INITIAL_WINDOW_SIZE));
     rb_define_const(mDS9, "INITIAL_CONNECTION_WINDOW_SIZE", INT2NUM(NGHTTP2_INITIAL_CONNECTION_WINDOW_SIZE));
     rb_define_const(mDS9, "DEFAULT_HEADER_TABLE_SIZE", INT2NUM(NGHTTP2_DEFAULT_HEADER_TABLE_SIZE));
-    rb_define_const(mDS9, "CLIENT_MAGIC", rb_str_new(NGHTTP2_CLIENT_MAGIC, NGHTTP2_CLIENT_MAGIC_LEN));
+    rb_define_const(mDS9, "CLIENT_MAGIC", rb_obj_freeze(rb_str_new(NGHTTP2_CLIENT_MAGIC, NGHTTP2_CLIENT_MAGIC_LEN)));
 
     rb_define_singleton_method(mDS9, "nghttp_version", rb_nghttp_version, 0);
 
